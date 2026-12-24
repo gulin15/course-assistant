@@ -1,4 +1,22 @@
 [
-  {"name": "AI-Driven Programming", "lecturer": "Keren Kalif", "credits": 3},
-  {"name": "Data Structures", "lecturer": "Dr. Cohen", "credits": 4}
+  {
+    "name": "AI-Driven Programming",
+    "lecturer": "Keren Kalif",
+    "credits": 3
+  },
+  {
+    "name": "Data Structures",
+    "lecturer": "Dr. Cohen",
+    "credits": 4
+  },
+  {
+    "name": "java2",
+    "lecturer": "pini",
+    "credits": 4
+  },
+  {
+    "name": "android",
+    "lecturer": "kobi",
+    "credits": 4.5
+  }
 ]

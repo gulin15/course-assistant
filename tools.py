@@ -1,22 +1,138 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 def get_today() -> str:
-    '''returns today's date in format YYYY-MM-DD
+    '''
     used when the user mentions date without year or relative time (next month, this week)
     when calculating a deadline's date for assignments because LLM doesnt know today's date
+    :return: today's date in format YYYY-MM-DD
     '''
     return date.today().isoformat()
 
 def get_courses() -> list:
+    '''
+    used when user needs to choose courses or see a list of all courses available
+    :return: list of all courses
+    '''
     path = Path(__file__).parent / "data" / "courses.json"
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     return data
 
+def get_assignments(course_name: str) -> list:
+    '''
+    used when user needs to see all assignments in a specific course
+    :param course_name: name of course we want to get all assignments for
+    :return: list of courses that have course_name as their 'name'
+    '''
+    path = Path(__file__).parent / "data"/ "assignments.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+        res = [a for a in data if a["course"] == course_name]
+    return res
+
+def get_upcoming_deadlines(days: int) -> list:
+    '''
+    used when user needs to see his upcoming deadlines
+    :param days: amount of days added to todays date that symbolize end of filter range
+    :return:list of assignments that have a due date in the range
+    '''
+    today = date.today()
+    range_end = today + timedelta(days)
+    path = Path(__file__).parent / "data" / "assignments.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+        res = [a for a in data if today <= date.fromisoformat(a["due"]) <= range_end]
+    return res
+
+def add_course(name:str, lecturer:str, credits:float) -> str:
+    '''
+    used when user wants to add a new course
+    :param name:  courses name
+    :param lecturer: the courses lecturer
+    :param credits: the course's credits
+    :return: a string that contains the function's success or failure msg
+    '''
+    if not name.strip():
+        return "error. name can't be empty"
+    if not lecturer.strip():
+        return "error. lecturer can't be empty"
+    if not isinstance(credits, (int,float)) or credits <= 0:
+        return "error. credits must be a number greater than zero"
+
+    path = Path(__file__).parent / "data" / "courses.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    data.append({"name": name, "lecturer": lecturer, "credits": credits})
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+    return "course added."
+
+def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> str:
+    '''
+    used when a user wants to add a new assignment to a course
+    :param course_name: name of course that the assignment is in
+    :param title: title of the assignment
+    :param due_date: date of when is the assignment due
+    :param weight: the weight of the assignment in the course
+    :return: a string that contains the function's success or failure msg
+    '''
+    if not course_name.strip():
+        return "error. course's name can't be empty"
+    if not title.strip():
+        return "error. title can't be empty"
+    try:
+        date.fromisoformat(due_date)
+    except ValueError:
+        return "error. due date must be valid and in correct format YYYY-MM-DD"
+
+    if not isinstance(weight, (int,float)) or weight <= 0 or weight > 100:
+        return "error. weight must be a positive number no greater than 100"
+
+    path = Path(__file__).parent / "data" / "assignments.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    total = sum(a["weight"] for a in data if a["course"] == course_name)
+    if total + weight > 100:
+        return "error. total weight of course is over 100"
+
+    data.append({"course": course_name, "title": title, "due": due_date, "weight": weight})
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+    return "assignment added."
+
+def add_note(course_name:str, note:str) -> str:
+    '''
+
+    :param course_name:
+    :param note:
+    :return:
+    '''
+    if not course_name.strip():
+        return "error. course's name can't be empty"
+    if not note.strip():
+        return "error. not can't be empty"
+
+    path = Path(__file__).parent / "data" / "notes.json"
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        data = []
+    data.append({"course": course_name, "note": note})
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+    return "note added."
+
 
 def main():
-    print(get_courses())
+    print(add_note("java2", "lesson is canceled"))
 
 
 
