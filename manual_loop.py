@@ -1,15 +1,19 @@
+import os
+
 from tools import *
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from  google.genai import types
 
-API_KEY = "GEM_KEY"
+
 load_dotenv()
+API_KEY = "GEM_KEY"
+
 
 tools = [
     {
         "name": "get_today",
-        "description": "returns todays date in format YYYY-MM-DD."
+        "description": "returns today's date in format YYYY-MM-DD."
                        "used when the user mentions date without year or relative time (next month, this week),"
                        "when calculating a deadline's date for assignments"
     },
@@ -23,7 +27,7 @@ tools = [
     {
         "name": "get_assignments",
         "description": "returns list of assignments related to the course name given as a parameter."
-                       "each assignment includes: course name, title, its due date and weight as a prcentage from the course's 100%"
+                       "each assignment includes: course name, title, its due date and weight as a percentage from the course's 100%"
                        "used when user needs to see all assignments in a specific course"
                        "or when the user wants to see a list of all assignments in all courses (repeat get_assignments for each course)",
         "parameters": {
@@ -40,16 +44,13 @@ tools = [
 ]
 
 tool_impls = {
-    "get_todays_date": get_today,
+    "get_today": get_today,
     "get_courses": get_courses,
     "get_assignments": get_assignments
 }
 
-client = genai.Client()
-from google import genai
-from google.genai import types
 
-client = genai.Client()
+client = genai.Client(api_key=os.getenv(API_KEY))
 
 
 def run_with_tools(user_message: str) -> str:
@@ -57,10 +58,10 @@ def run_with_tools(user_message: str) -> str:
 
   while True:
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash",
         contents=messages,
         config=types.GenerateContentConfig(
-            tools=tools,
+            tools=[types.Tool(function_declarations=tools)],
             max_output_tokens=1024,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(
                 disable=True
@@ -69,7 +70,7 @@ def run_with_tools(user_message: str) -> str:
     )
 
     candidate = response.candidates[0]
-    print(f"1- finish reason: {candidate.finish_reason}")
+    print(f"1- stop reason: {candidate.finish_reason}")
     print(f"2- input tokens: {response.usage_metadata.prompt_token_count}")
 
     has_tool_call = any(part.function_call for part in candidate.content.parts)
@@ -85,7 +86,7 @@ def run_with_tools(user_message: str) -> str:
     for part in candidate.content.parts:
       if part.function_call:
         call = part.function_call
-        print(f"  -> calling {call.name}({call.args})")
+        print(f"  -> calling {call.name}({call.args or {}})")
         result = tool_impls[call.name](**call.args)
         tool_results.append({
             "function_response": {
@@ -96,8 +97,8 @@ def run_with_tools(user_message: str) -> str:
 
     messages.append({"role": "user", "parts": tool_results})
 
-    def main():
-       print(run_with_tools("what courses do I learn?"))
+def main():
+    print(run_with_tools("what courses do I learn?"))
 
-    if __name__ == "__main__":
-        main()
+if __name__ == "__main__":
+    main()
