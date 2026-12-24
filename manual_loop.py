@@ -46,28 +46,58 @@ tool_impls = {
 }
 
 client = genai.Client()
+from google import genai
+from google.genai import types
 
-def run_with_tools(user_message:str) -> str:
-    contents = [types.Content(role = "user", parts = [types.Part(text=user_message)])]
+client = genai.Client()
 
-    while True:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                tools=tools,
-                max_output_tokens =1024,
-                automatic_function_calling = types.AutomaticFunctionCallingConfig(disable=True),
+
+def run_with_tools(user_message: str) -> str:
+  messages = [{"role": "user", "parts": [{"text": user_message}]}]
+
+  while True:
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            tools=tools,
+            max_output_tokens=1024,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                disable=True
             ),
-        )
+        ),
+    )
 
-        print(f"1- stop reason: {response.candidates[0].finish_reason}")
-        if not response.function_calls:
-            return response.text
+    candidate = response.candidates[0]
+    print(f"1- finish reason: {candidate.finish_reason}")
+    print(f"2- input tokens: {response.usage_metadata.prompt_token_count}")
 
-        print(f"2- response.content: {response.function_calls}")
+    has_tool_call = any(part.function_call for part in candidate.content.parts)
+    if not has_tool_call:
+      return "".join(part.text for part in candidate.content.parts if part.text)
 
-        contents.append(response.candidates[0].content)
+    print(f"3- response.content: {candidate.content.parts}")
+    messages.append(
+        {"role": "model", "parts": candidate.content.parts}
+    )
 
-        tool_results = []
-        for call in response.function_calls:
+    tool_results = []
+    for part in candidate.content.parts:
+      if part.function_call:
+        call = part.function_call
+        print(f"  -> calling {call.name}({call.args})")
+        result = tool_impls[call.name](**call.args)
+        tool_results.append({
+            "function_response": {
+                "name": call.name,
+                "response": {"result": result},
+            }
+        })
+
+    messages.append({"role": "user", "parts": tool_results})
+
+    def main():
+       print(run_with_tools("what courses do I learn?"))
+
+    if __name__ == "__main__":
+        main()

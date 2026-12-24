@@ -131,10 +131,10 @@ def add_note(course_name:str, note:str) -> str:
     return "note added."
 
 
-def main():
-    print("hello world")
-
-
-
-if __name__ == "__main__":
-    main()
+# def main():
+#    print(add_note("android", "blabalaba")
+#
+#
+#
+# if __name__ == "__main__":
+#     main()
