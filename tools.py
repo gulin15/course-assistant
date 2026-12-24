@@ -132,7 +132,7 @@ def add_note(course_name:str, note:str) -> str:
 
 
 def main():
-    print(add_note("java2", "lesson is canceled"))
+    print("hello world")
 
 
 
