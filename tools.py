@@ -1,6 +1,10 @@
 import json
 from datetime import date, timedelta
 from pathlib import Path
+from langchain_core.tools import tool
+
+
+@tool
 def get_today() -> str:
     '''
    returns today's date in format YYYY-MM-DD.
@@ -10,6 +14,7 @@ def get_today() -> str:
     '''
     return date.today().isoformat()
 
+@tool
 def get_courses() -> list:
     '''
     returns list of all courses.
@@ -23,6 +28,7 @@ def get_courses() -> list:
         data = json.load(f)
     return data
 
+@tool
 def get_assignments(course_name: str) -> list:
     '''
     returns list of assignments related to the course name given as a parameter.
@@ -38,6 +44,7 @@ def get_assignments(course_name: str) -> list:
         res = [a for a in data if a["course"] == course_name]
     return res
 
+@tool
 def get_upcoming_deadlines(days: int) -> list:
     '''
     used when user needs to see his upcoming deadlines
@@ -52,6 +59,7 @@ def get_upcoming_deadlines(days: int) -> list:
         res = [a for a in data if today <= date.fromisoformat(a["due"]) <= range_end]
     return res
 
+@tool
 def add_course(name:str, lecturer:str, credits:float) -> str:
     '''
     used when user wants to add a new course
@@ -78,6 +86,7 @@ def add_course(name:str, lecturer:str, credits:float) -> str:
 
     return "course added."
 
+@tool
 def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> str:
     '''
     used when a user wants to add a new assignment to a course
@@ -113,12 +122,13 @@ def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> st
 
     return "assignment added."
 
+@tool
 def add_note(course_name:str, note:str) -> str:
     '''
-
-    :param course_name:
-    :param note:
-    :return:
+    used when a user wants to add a new note to a course
+    :param course_name: the name of the course that the note is in
+    :param note:the note about the course
+    :return: a string that contains the function's success or failure
     '''
     if not course_name.strip():
         return "error. course's name can't be empty"

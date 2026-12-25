@@ -1,0 +1,41 @@
+
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from tools import (
+    get_today, get_courses, get_assignments, get_upcoming_deadlines,
+    add_course, add_assignment, add_note,
+)
+
+load_dotenv()
+
+agent = create_agent(
+    model="google_genai:gemini-3.5-flash-lite",
+    tools=[get_today, get_courses, get_assignments, get_upcoming_deadlines,
+           add_course, add_assignment, add_note],
+    system_prompt="You are a smart course assistant. Use the tools to answer the user's requests/questions."
+)
+
+test_prompts = ["Which courses do I learn?",
+                "Add course Ethics, lecturer Dr. David Shteter, 2 credits",
+                "Add to course Ethics Assigment 'Homework 1' that's due to 15.1, weight 10",
+                "Add course Ethics again",
+                "Add to course OS Assigment 'Exercise 1' that's due to 20.1, weight 5",
+                "What do I need to submit in the next month?"]
+
+
+
+def main():
+    for task_prompt in test_prompts:
+        print(f"\nUser: {task_prompt}")
+        result = agent.invoke({"messages": [{"role": "user",
+                                             "content": task_prompt}]})
+        for msg in result["messages"]:
+            if msg.type == "ai" and msg.tool_calls:
+                for call in msg.tool_calls:
+                    print(call["name"], call["args"])
+
+        print(f"LLM: {result['messages'][-1].content}")
+
+
+if __name__ == "__main__":
+    main()

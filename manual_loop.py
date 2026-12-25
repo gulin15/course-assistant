@@ -6,27 +6,26 @@ from google import genai
 from  google.genai import types
 
 
-load_dotenv()
-API_KEY = "GEM_KEY"
+load_dotenv()# searches GOOGLE_API_KEY
 
 
 tools = [
     {
         "name": "get_today",
-        "description": "returns today's date in format YYYY-MM-DD."
+        "description": "returns today's date in format YYYY-MM-DD. "
                        "used when the user mentions date without year or relative time (next month, this week),"
                        "when calculating a deadline's date for assignments"
     },
     {
         "name": "get_courses",
-        "description": "returns list of all courses."
+        "description": "returns list of all courses. "
                        "each course includes: name, lecturer, amount of credits it's valued by"
                        "used when user needs to see a list of all his courses"
                        "or before adding an assignment to a specific course"
     },
     {
         "name": "get_assignments",
-        "description": "returns list of assignments related to the course name given as a parameter."
+        "description": "returns list of assignments related to the course name given as a parameter. "
                        "each assignment includes: course name, title, its due date and weight as a percentage from the course's 100%"
                        "used when user needs to see all assignments in a specific course"
                        "or when the user wants to see a list of all assignments in all courses (repeat get_assignments for each course)",
@@ -34,7 +33,8 @@ tools = [
             "type": "object",
             "properties": {
                 "course_name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The exact name of the course (from get_courses).",
                 }
             },
             "required": ["course_name"]
@@ -50,7 +50,7 @@ tool_impls = {
 }
 
 
-client = genai.Client(api_key=os.getenv(API_KEY))
+client = genai.Client()
 
 
 def run_with_tools(user_message: str) -> str:
@@ -86,8 +86,9 @@ def run_with_tools(user_message: str) -> str:
     for part in candidate.content.parts:
       if part.function_call:
         call = part.function_call
-        print(f"  -> calling {call.name}({call.args or {}})")
-        result = tool_impls[call.name](**call.args)
+        args = call.args or {}
+        print(f"  -> calling {call.name}({args})")
+        result = tool_impls[call.name](**args)
         tool_results.append({
             "function_response": {
                 "name": call.name,
