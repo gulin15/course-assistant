@@ -3,15 +3,19 @@ from datetime import date, timedelta
 from pathlib import Path
 def get_today() -> str:
     '''
-    used when the user mentions date without year or relative time (next month, this week)
-    when calculating a deadline's date for assignments because LLM doesnt know today's date
+   returns today's date in format YYYY-MM-DD.
+    used when the user mentions date without year or relative time (next month, this week),
+    when calculating a deadline's date for assignments
     :return: today's date in format YYYY-MM-DD
     '''
     return date.today().isoformat()
 
 def get_courses() -> list:
     '''
-    used when user needs to choose courses or see a list of all courses available
+    returns list of all courses.
+    each course includes: name, lecturer, amount of credits it's valued by
+    used when user needs to see a list of all his courses
+    or before adding an assignment to a specific course
     :return: list of all courses
     '''
     path = Path(__file__).parent / "data" / "courses.json"
@@ -21,7 +25,10 @@ def get_courses() -> list:
 
 def get_assignments(course_name: str) -> list:
     '''
+    returns list of assignments related to the course name given as a parameter.
+    each assignment includes: course name, title, its due date and weight as a percentage from the course's 100%
     used when user needs to see all assignments in a specific course
+    or when the user wants to see a list of all assignments in all courses (repeat get_assignments for each course)
     :param course_name: name of course we want to get all assignments for
     :return: list of courses that have course_name as their 'name'
     '''
@@ -34,7 +41,7 @@ def get_assignments(course_name: str) -> list:
 def get_upcoming_deadlines(days: int) -> list:
     '''
     used when user needs to see his upcoming deadlines
-    :param days: amount of days added to todays date that symbolize end of filter range
+    :param days: amount of days added to today's date that symbolize end of filter range
     :return:list of assignments that have a due date in the range
     '''
     today = date.today()

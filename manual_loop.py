@@ -20,7 +20,7 @@ tools = [
     {
         "name": "get_courses",
         "description": "returns list of all courses."
-                       "each course includes: name, lecturer, amount of credits its valued by"
+                       "each course includes: name, lecturer, amount of credits it's valued by"
                        "used when user needs to see a list of all his courses"
                        "or before adding an assignment to a specific course"
     },
@@ -58,7 +58,7 @@ def run_with_tools(user_message: str) -> str:
 
   while True:
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=messages,
         config=types.GenerateContentConfig(
             tools=[types.Tool(function_declarations=tools)],
@@ -99,6 +99,7 @@ def run_with_tools(user_message: str) -> str:
 
 def main():
     print(run_with_tools("what courses do I learn?"))
+    #print(run_with_tools("how many assigments do I have in all courses?"))
 
 if __name__ == "__main__":
     main()
