@@ -34,7 +34,7 @@ def main():
                 for call in msg.tool_calls:
                     print(call["name"], call["args"])
 
-        print(f"LLM: {result['messages'][-1].content}")
+        print(f"LLM: {result['messages'][-1].text}")
 
 
 if __name__ == "__main__":
