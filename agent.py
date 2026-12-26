@@ -18,10 +18,12 @@ agent = create_agent(
 
 test_prompts = [#"Which courses do I learn?",
                 #"Add course Ethics, lecturer Dr. David Shteter, 2 credits",
-                "Add to course Ethics Assigment 'Homework 1' that's due to 15.1, weight 10",
+                #"Add to course Ethics Assigment 'Homework 1' that's due to 15.1, weight 10",
                 #"Add course Ethics again",
                 #"Add to course OS Assigment 'Exercise 1' that's due to 20.1, weight 5"
                 #"What do I need to submit in the next month?"
+                "What are the assignments in the course AI-Driven Programming?",
+                "And when do I need to submit the first one?"
 ]
 
 
