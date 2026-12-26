@@ -1,7 +1,21 @@
 import json
 from datetime import date, timedelta
 from pathlib import Path
+from unittest import result
+
 from langchain_core.tools import tool
+
+def _course_exists(course_name: str) -> bool:
+    path = Path(__file__).parent / "data" / "courses.json"
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    result = any(c["name"] == course_name for c in data)
+
+    if (result):
+        return True
+    return False
+
 
 
 @tool
@@ -62,22 +76,28 @@ def get_upcoming_deadlines(days: int) -> list:
 @tool
 def add_course(name:str, lecturer:str, credits:float) -> str:
     '''
-    used when user wants to add a new course
+    used when user wants to add a new course,
+    course won't be added if it is already exists
     :param name:  courses name
     :param lecturer: the courses lecturer
     :param credits: the course's credits
     :return: a string that contains the function's success or failure msg
     '''
     if not name.strip():
-        return "error. name can't be empty"
+        return "Error: name can't be empty"
     if not lecturer.strip():
-        return "error. lecturer can't be empty"
+        return "Error: lecturer can't be empty"
     if not isinstance(credits, (int,float)) or credits <= 0:
-        return "error. credits must be a number greater than zero"
+        return "Error: credits must be a number greater than zero"
 
     path = Path(__file__).parent / "data" / "courses.json"
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
+
+    result =  any(c["name"] == name for c in data)
+
+    if(result):
+        return "Error: Course already exists"
 
     data.append({"name": name, "lecturer": lecturer, "credits": credits})
 
@@ -89,7 +109,8 @@ def add_course(name:str, lecturer:str, credits:float) -> str:
 @tool
 def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> str:
     '''
-    used when a user wants to add a new assignment to a course
+    used when a user wants to add a new assignment to a course,
+    assignment will be added only if it belongs to existing course
     :param course_name: name of course that the assignment is in
     :param title: title of the assignment
     :param due_date: date of when is the assignment due
@@ -97,23 +118,29 @@ def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> st
     :return: a string that contains the function's success or failure msg
     '''
     if not course_name.strip():
-        return "error. course's name can't be empty"
+        return "Error: course's name can't be empty"
     if not title.strip():
-        return "error. title can't be empty"
+        return "Error: title can't be empty"
     try:
         date.fromisoformat(due_date)
     except ValueError:
-        return "error. due date must be valid and in correct format YYYY-MM-DD"
+        return "Error: due date must be valid and in correct format YYYY-MM-DD"
 
     if not isinstance(weight, (int,float)) or weight <= 0 or weight > 100:
-        return "error. weight must be a positive number no greater than 100"
+        return "Error: weight must be a positive number no greater than 100"
+
 
     path = Path(__file__).parent / "data" / "assignments.json"
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
+
+    result = _course_exists(course_name)
+    if not(result):
+        return "Error: Assignment belongs to non-existing course"
+
     total = sum(a["weight"] for a in data if a["course"] == course_name)
     if total + weight > 100:
-        return "error. total weight of course is over 100"
+        return "Error: total weight of course is over 100"
 
     data.append({"course": course_name, "title": title, "due": due_date, "weight": weight})
 
@@ -125,15 +152,20 @@ def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> st
 @tool
 def add_note(course_name:str, note:str) -> str:
     '''
-    used when a user wants to add a new note to a course
+    used when a user wants to add a new note to a course,
+    note will be added only if it belongs to existing course
     :param course_name: the name of the course that the note is in
     :param note:the note about the course
     :return: a string that contains the function's success or failure
     '''
     if not course_name.strip():
-        return "error. course's name can't be empty"
+        return "Error: course's name can't be empty"
     if not note.strip():
-        return "error. not can't be empty"
+        return "Error: not can't be empty"
+
+    result = _course_exists(course_name)
+    if not(result):
+        return "Error: course doesn't exist"
 
     path = Path(__file__).parent / "data" / "notes.json"
     if path.exists():

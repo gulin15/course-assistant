@@ -10,29 +10,5 @@
     "title": "EX1",
     "due": "2027-01-02",
     "weight": 12.5
-  },
-  {
-    "course": "Ethics",
-    "title": "Homework 1",
-    "due": "2027-01-15",
-    "weight": 10.0
-  },
-  {
-    "course": "OS",
-    "title": "Exercise 1",
-    "due": "2027-01-20",
-    "weight": 5.0
-  },
-  {
-    "course": "Ethics",
-    "title": "Homework 1",
-    "due": "2027-01-15",
-    "weight": 10.0
-  },
-  {
-    "course": "OS",
-    "title": "Exercise 1",
-    "due": "2027-01-20",
-    "weight": 5.0
   }
 ]

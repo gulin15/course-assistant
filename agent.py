@@ -13,14 +13,16 @@ agent = create_agent(
     tools=[get_today, get_courses, get_assignments, get_upcoming_deadlines,
            add_course, add_assignment, add_note],
     system_prompt="You are a smart course assistant. Use the tools to answer the user's requests/questions."
+                  "Don't add an already existing course, and don't add an assignment to a course that doesn't exist."
 )
 
-test_prompts = ["Which courses do I learn?",
-                "Add course Ethics, lecturer Dr. David Shteter, 2 credits",
-                "Add to course Ethics Assigment 'Homework 1' that's due to 15.1, weight 10",
-                "Add course Ethics again",
-                "Add to course OS Assigment 'Exercise 1' that's due to 20.1, weight 5",
-                "What do I need to submit in the next month?"]
+test_prompts = [#"Which courses do I learn?",
+                #"Add course Ethics, lecturer Dr. David Shteter, 2 credits",
+                #"Add to course Ethics Assigment 'Homework 1' that's due to 15.1, weight 10",
+                #"Add course Ethics again",
+                "Add to course OS Assigment 'Exercise 1' that's due to 20.1, weight 5"
+               # "What do I need to submit in the next month?"
+]
 
 
 
