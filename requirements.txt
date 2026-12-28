@@ -2,3 +2,5 @@ google-genai
 langchain
 langchain-google-genai
 python-dotenv
+mcp>=2,<3
+langchain[mcp]>=1.4,<2
