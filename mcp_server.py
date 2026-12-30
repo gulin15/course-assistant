@@ -1,9 +1,9 @@
 import json
 from datetime import date, timedelta
 from pathlib import Path
-from unittest import result
+from mcp.server import MCPServer
 
-from langchain_core.tools import tool
+mcp = MCPServer("CourseAssistant")
 
 def _course_exists(course_name: str) -> bool:
     path = Path(__file__).parent / "data" / "courses.json"
@@ -18,7 +18,7 @@ def _course_exists(course_name: str) -> bool:
 
 
 
-@tool
+@mcp.tool()
 def get_today() -> str:
     '''
    returns today's date in format YYYY-MM-DD.
@@ -28,7 +28,7 @@ def get_today() -> str:
     '''
     return date.today().isoformat()
 
-@tool
+@mcp.tool()
 def get_courses() -> list:
     '''
     returns list of all courses.
@@ -42,7 +42,7 @@ def get_courses() -> list:
         data = json.load(f)
     return data
 
-@tool
+@mcp.tool()
 def get_assignments(course_name: str) -> list:
     '''
     returns list of assignments related to the course name given as a parameter.
@@ -58,7 +58,7 @@ def get_assignments(course_name: str) -> list:
         res = [a for a in data if a["course"] == course_name]
     return res
 
-@tool
+@mcp.tool()
 def get_upcoming_deadlines(days: int) -> list:
     '''
     used when user needs to see his upcoming deadlines
@@ -73,7 +73,7 @@ def get_upcoming_deadlines(days: int) -> list:
         res = [a for a in data if today <= date.fromisoformat(a["due"]) <= range_end]
     return res
 
-@tool
+@mcp.tool()
 def add_course(name:str, lecturer:str, credits:float) -> str:
     '''
     used when user wants to add a new course,
@@ -106,7 +106,7 @@ def add_course(name:str, lecturer:str, credits:float) -> str:
 
     return "course added."
 
-@tool
+@mcp.tool()
 def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> str:
     '''
     used when a user wants to add a new assignment to a course,
@@ -149,7 +149,7 @@ def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> st
 
     return "assignment added."
 
-@tool
+@mcp.tool()
 def add_note(course_name:str, note:str) -> str:
     '''
     used when a user wants to add a new note to a course,
@@ -180,10 +180,6 @@ def add_note(course_name:str, note:str) -> str:
     return "note added."
 
 
-# def main():
-#    print(add_note("android", "blabalaba")
-#
-#
-#
-# if __name__ == "__main__":
-#     main()
+
+if __name__ == "__main__":
+    mcp.run(transport='streamable-http', host='localhost', port=8001)

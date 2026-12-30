@@ -1,7 +1,7 @@
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from tools import (
+from mcp_server import (
     get_today, get_courses, get_assignments, get_upcoming_deadlines,
     add_course, add_assignment, add_note,
 )
