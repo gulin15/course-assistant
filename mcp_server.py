@@ -3,6 +3,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from mcp.server import MCPServer
 
+import sys
+
 mcp = MCPServer("CourseAssistant")
 
 def _course_exists(course_name: str) -> bool:
@@ -180,6 +182,9 @@ def add_note(course_name:str, note:str) -> str:
     return "note added."
 
 
-
 if __name__ == "__main__":
-    mcp.run(transport='stdio', host='localhost', port=8001)
+    transport = sys.argv[1] if len(sys.argv) > 1 else "streamable-http"
+    if transport == "stdio":
+        mcp.run(transport="stdio")
+    else:
+        mcp.run(transport="streamable-http", host="localhost", port=8001)

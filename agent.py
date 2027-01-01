@@ -4,12 +4,26 @@ from langchain.agents import create_agent
 import asyncio
 from langchain.mcp import MCPAdapter
 
+import sys
+from pathlib import Path
+
 load_dotenv()
 
 MODEL = "google_genai:gemini-3.5-flash-lite"
+SERVER_SCRIPT = Path(__file__).parent /"mcp_server.py"
+
+SERVER_CONFIG = {
+    "mcpServers": {
+        "courses": {
+            "command": sys.executable,               # the Python of the current venv
+            "args": [str(SERVER_SCRIPT), "stdio"],
+        }
+    }
+}
+
 async def run_with_mcp():
     # The agent is built and used INSIDE the block, while the connection is open
-    async with MCPAdapter("http://localhost:8001/mcp") as adapter:
+    async with MCPAdapter(SERVER_CONFIG) as adapter:
         tools = await adapter.list_tools()
 
     agent = create_agent(
