@@ -23,5 +23,10 @@
     "name": "Ethics",
     "lecturer": "Dr. David Shteter",
     "credits": 2.0
+  },
+  {
+    "name": "Sports",
+    "lecturer": "Dr. David Shteter",
+    "credits": 2.0
   }
 ]

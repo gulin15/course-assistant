@@ -51,8 +51,8 @@ async def run_with_mcp(user_message: str):
                         print(f"  -> {call.name}")
                         result = await session.call_tool(call.name, call.args or {})
                         res = ""
-                        for x in result.content:
-                            res += x.text + "\n"
+                        for content in result.content:
+                            res += content.text + "\n"
 
                         tool_results.append(
                             types.Part.from_function_response(
