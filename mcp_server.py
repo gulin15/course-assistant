@@ -182,4 +182,4 @@ def add_note(course_name:str, note:str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport='streamable-http', host='localhost', port=8001)
+    mcp.run(transport='stdio', host='localhost', port=8001)
