@@ -50,10 +50,14 @@ async def run_with_mcp(user_message: str):
                     for call in response.function_calls:
                         print(f"  -> {call.name}")
                         result = await session.call_tool(call.name, call.args or {})
+                        res = ""
+                        for x in result.content:
+                            res += x.text + "\n"
+
                         tool_results.append(
                             types.Part.from_function_response(
                                 name=call.name,
-                                response={"result": result.content[0].text}
+                                response={"result": res}
                             )
                         )
 
@@ -68,5 +72,5 @@ async def run_with_mcp(user_message: str):
 
 
 if __name__ == "__main__":
-    #asyncio.run(run_with_mcp("what courses do I learn?"))
+    asyncio.run(run_with_mcp("what courses do I learn?"))
     asyncio.run(run_with_mcp("Which assignments do I have in course Data structures?"))
