@@ -104,7 +104,7 @@ def add_course(name:str, lecturer:str, credits:float) -> str:
     data.append({"name": name, "lecturer": lecturer, "credits": credits})
 
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        json.dump(data, f,ensure_ascii=False, indent=2)
 
     return "course added."
 
@@ -147,7 +147,7 @@ def add_assignment(course_name:str, title:str, due_date:str, weight:float) -> st
     data.append({"course": course_name, "title": title, "due": due_date, "weight": weight})
 
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        json.dump(data, f,ensure_ascii=False, indent=2)
 
     return "assignment added."
 
@@ -163,7 +163,7 @@ def add_note(course_name:str, note:str) -> str:
     if not course_name.strip():
         return "Error: course's name can't be empty"
     if not note.strip():
-        return "Error: not can't be empty"
+        return "Error: note can't be empty"
 
     result = _course_exists(course_name)
     if not(result):
@@ -177,7 +177,7 @@ def add_note(course_name:str, note:str) -> str:
         data = []
     data.append({"course": course_name, "note": note})
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+        json.dump(data, f,ensure_ascii=False, indent=2)
 
     return "note added."
 

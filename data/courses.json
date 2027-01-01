@@ -28,5 +28,10 @@
     "name": "Sports",
     "lecturer": "Dr. David Shteter",
     "credits": 2.0
+  },
+  {
+    "name": "Object-Oriented Programming",
+    "lecturer": "Keren Kalif",
+    "credits": 3.0
   }
 ]
